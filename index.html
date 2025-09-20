@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0a0f14" />
+  <title>Aviator Next Odd – Demo</title>
+  <style>
+    :root{
+      --bg: #0a0f14;
+      --bg2:#0d141c;
+      --card:#0e141b;
+      --text:#e9eef6;
+      --muted:#9aa6b2;
+      --orange:#ff6a00;
+      --orange2:#ff9330;
+      --betBlue:#2aa4ff;
+      --ring-blur: 10px;
+      --pad: max(16px, env(safe-area-inset-left));
+      --padR: max(16px, env(safe-area-inset-right));
+      --padB: max(18px, env(safe-area-inset-bottom));
+      /* Telegram button color vars */
+      --tg1:#29a9ea;
+      --tg2:#1d8cd2;
+      --tgRGB:41,169,234;
+      /* Gold for odds */
+      --gold:#ffd860;
+      --goldGlow: rgba(255,216,96,0.55);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%; margin:0}
+    body{
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 10% -10%, #111b24 0%, transparent 60%),
+        radial-gradient(900px 600px at 120% 110%, #0d1720 0%, transparent 55%),
+        var(--bg);
+    }
+
+    /* App layout */
+    #app{
+      position:fixed; inset:0;
+      display:grid; grid-template-rows: auto 1fr;
+      gap: 10px;
+      padding: 12px var(--padR) var(--padB) var(--pad);
+      display:none;
+    }
+    #app.show{ display:grid; animation: fadeIn .35s ease-out; }
+    @keyframes fadeIn{ from{opacity:0; transform: translateY(6px);} to{opacity:1; transform:none;} }
+
+    /* Top brand bar */
+    .topbar{
+      display:flex; align-items:center; justify-content:center;
+      padding-top: 6px;
+    }
+    .brand{
+      font-weight: 900; font-size: 28px; letter-spacing:.6px;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.35);
+      user-select:none;
+    }
+    .brand .b1{ color:#ffffff; }
+    .brand .b2{ color: var(--betBlue); }
+
+    /* Center wrapper */
+    .centerWrap{ display:grid; place-items:center; }
+
+    /* Panel with hacker background */
+    .panel{
+      position:relative;
+      overflow:hidden;
+      width: min(360px, 92vw);
+      background: var(--card);
+      border:1px solid rgba(255,255,255,0.06);
+      border-radius:18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+    #hackBg{
+      position:absolute; inset:0; z-index:0;
+      background:#050a0c;
+      filter: saturate(1.15) contrast(1.08);
+    }
+    .panel::before{
+      content:"";
+      position:absolute; inset:0; z-index:1;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.45) 60%, rgba(255,106,0,0.08) 100%),
+        repeating-linear-gradient( to bottom, rgba(0,255,153,0.06) 0 2px, transparent 2px 4px);
+      pointer-events:none;
+    }
+    .panel-content{
+      position:relative; z-index:2;
+      padding: 16px;
+      display:grid; gap: 12px;
+    }
+
+    /* Connect section */
+    .connect{
+      background: rgba(42,164,255,0.06);
+      border: 1px solid rgba(42,164,255,0.22);
+      border-radius: 14px;
+      padding: 12px;
+      backdrop-filter: blur(2px);
+      display:grid; gap:10px;
+    }
+    .connect-title{
+      font-weight: 900; font-size: 13.5px; letter-spacing:.35px;
+      color: var(--betBlue);
+    }
+    .form-grid{ display:grid; gap:10px; }
+    label{
+      font-size:12.5px; color:#c8d3df; margin-bottom:2px; display:block;
+    }
+    .input{
+      width:100%; padding:12px 12px; border-radius:12px;
+      color:#eaf2ff; background: rgba(255,255,255,0.04);
+      border:1px solid rgba(255,255,255,0.12);
+      outline:none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .input::placeholder{ color:#93a7bd; }
+    .input:focus{
+      border-color: var(--betBlue);
+      box-shadow: 0 0 0 3px rgba(42,164,255,0.18);
+    }
+    .alert{
+      display:none;
+      border-radius: 12px; padding: 10px 12px; font-weight:800; letter-spacing:.3px;
+      font-size: 13px; text-align:center;
+    }
+    .alert.show{ display:block; animation: fadeIn .25s ease-out; }
+    .alert-success{
+      color:#ffffff;
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+      border:1px solid #34d399;
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.18), 0 10px 20px rgba(22,163,74,0.35);
+      text-shadow: 0 0 10px rgba(34,197,94,0.35);
+    }
+    .alert-danger{
+      color: #ffffff;
+      background: linear-gradient(180deg, #ff3b30, #c81e1e);
+      border: 1px solid #ff4d4f;
+      box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.22), 0 10px 24px rgba(200, 30, 30, 0.35);
+      text-shadow: 0 0 10px rgba(255, 59, 48, 0.45);
+    }
+
+    /* Special note */
+    .special{
+      background: rgba(255,106,0,0.07);
+      border: 1px solid rgba(255,106,0,0.25);
+      border-radius: 14px;
+      padding: 12px;
+      backdrop-filter: blur(2px);
+    }
+    .special-title{
+      font-weight: 800; font-size: 13px; letter-spacing:.3px;
+      color: var(--orange2); margin-bottom: 6px;
+    }
+    .special-body{ font-size: 12.8px; color: #dbe4ee; line-height: 1.5; }
+    .badge{
+      display:inline-block; padding: 2px 8px; border-radius: 999px;
+      background: linear-gradient(180deg, #ff7a1c, #ff5c00);
+      color: #fff; font-weight: 900; font-size: 12px; letter-spacing:.5px;
+      box-shadow: 0 4px 12px rgba(255,106,0,0.25);
+    }
+
+    /* Odd display (always gold) */
+    .odd-display{ text-align:center; }
+    #oddValue{
+      font-size:72px; font-weight:900; letter-spacing:1px;
+      color:var(--gold);
+      text-shadow: 0 0 16px var(--goldGlow), 0 2px 0 rgba(0,0,0,0.25);
+      margin: 6px 0 0;
+    }
+    .pop{ animation: pop .45s cubic-bezier(.22,1.14,.38,1); }
+    @keyframes pop{ 0%{ transform: scale(.9); filter:brightness(1.1);} 60%{ transform: scale(1.06);} 100%{ transform: scale(1);} }
+
+    /* Analysis (equalizer) */
+    .analysis{
+      height:40px;
+      display:none;
+      align-items:flex-end; justify-content:center;
+      gap:6px; margin-top:2px;
+      filter: drop-shadow(0 0 8px var(--goldGlow));
+    }
+    .analysis.show{ display:flex; animation: fadeIn .2s ease-out; }
+    .analysis .bar{
+      width:6px; height:100%; border-radius:3px;
+      background: linear-gradient(180deg, #ffe288, #ffbe32);
+      transform-origin: bottom;
+      transform: scaleY(.3);
+      animation: eq 1.2s ease-in-out infinite;
+      animation-delay: var(--d, 0s);
+      box-shadow: 0 0 10px rgba(255,190,50,.45);
+    }
+    @keyframes eq{
+      0%,100%{ transform: scaleY(.3); }
+      50%{ transform: scaleY(1); }
+    }
+
+    /* Countdown ring */
+    .countdown{ display:grid; place-items:center; }
+    .cd-wrap{ position:relative; width:120px; height:120px; }
+    .cd-ring{
+      --p: 0;
+      position:absolute; inset:0; border-radius:50%;
+      background: conic-gradient(var(--orange) calc(var(--p) * 1turn), rgba(255,255,255,0.08) 0);
+      filter: drop-shadow(0 0 10px rgba(255,106,0,0.35));
+      display:grid; place-items:center;
+    }
+    .cd-ring::after{
+      content:""; width:92px; height:92px; border-radius:50%;
+      background: rgba(10,15,20,0.85);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.05);
+      backdrop-filter: blur(2px);
+    }
+    .cd-number{
+      position:absolute; inset:0;
+      display:grid; place-items:center;
+      font-weight:800; font-size:32px; letter-spacing:.5px;
+      color:#eafff6; text-shadow: 0 0 10px rgba(0,255,153,0.45);
+    }
+
+    /* Buttons */
+    .controls{ display:grid; gap:10px; }
+    .hint{
+      font-size:12.5px; color:#cfd8e3; text-align:center; opacity:.95;
+    }
+    button, a.btn{
+      width:100%;
+      appearance:none; border:none; outline:none; cursor:pointer;
+      padding:14px; border-radius:14px;
+      color:white; font-weight:900; letter-spacing:.3px; font-size:16px;
+      text-align:center; text-decoration:none;
+      background: linear-gradient(180deg, #ff7a1c, #ff5c00);
+      box-shadow: 0 8px 22px rgba(255,106,0,0.25), inset 0 1px 0 rgba(255,255,255,0.12);
+      transition: transform .06s ease, box-shadow .2s ease, filter .2s ease;
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .btn-bet{
+      background: linear-gradient(180deg, #2aa4ff, #1e90ff);
+      box-shadow: 0 8px 22px rgba(42,164,255,0.25), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .btn-yt{
+      background: linear-gradient(180deg, #ff3d3d, #e11d1d);
+      box-shadow: 0 8px 22px rgba(225,29,29,0.35), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .btn-tg{
+      /* base tg gradient + vars for animation */
+      --tg1:#29a9ea; --tg2:#1d8cd2; --tgRGB:41,169,234;
+      background: linear-gradient(180deg, var(--tg1), var(--tg2));
+      box-shadow: 0 8px 22px rgba(var(--tgRGB),0.32), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    /* Live animation using the button's own colors */
+    .btn-anim{
+      position:relative; overflow:hidden;
+      background: linear-gradient(90deg, var(--tg1), var(--tg2), var(--tg1));
+      background-size: 200% 100%;
+      animation: slideBg 3s linear infinite, glowPulse 2.2s ease-in-out infinite;
+    }
+    .btn-anim::before{
+      content:""; position:absolute; top:0; bottom:0; left:-40%;
+      width:40%; transform:skewX(-20deg);
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.35), rgba(255,255,255,0));
+      animation: shine 2.8s ease-in-out infinite;
+      pointer-events:none;
+    }
+    @keyframes slideBg{ 0%{background-position:0 0;} 100%{background-position:-200% 0;} }
+    @keyframes glowPulse{
+      0%,100%{ box-shadow: 0 0 0 0 rgba(var(--tgRGB),0.25), 0 8px 22px rgba(var(--tgRGB),0.32); }
+      50%{ box-shadow: 0 0 0 6px rgba(var(--tgRGB),0.12), 0 10px 26px rgba(var(--tgRGB),0.45); }
+    }
+    @keyframes shine{ 0%{left:-40%;} 55%{left:140%;} 100%{left:140%;} }
+
+    .btn .icon{ display:inline-block; }
+    button:active, a.btn:active{ transform: translateY(1px); }
+    button:disabled{ opacity:.6; cursor:not-allowed; filter:grayscale(.1); box-shadow:none; }
+
+    /* Splash overlay */
+    #splash{
+      position:fixed; inset:0;
+      display:grid; place-items:center; gap:18px; padding:40px 24px;
+      transition:opacity .6s ease, transform .6s ease;
+      background:
+        radial-gradient(1200px 800px at 10% -10%, #111b24 0%, transparent 60%),
+        radial-gradient(900px 600px at 120% 110%, #0d1720 0%, transparent 55%),
+        var(--bg);
+    }
+    #splash.hide{opacity:0; transform:translateY(-8px); pointer-events:none;}
+    .logo-wrap{display:grid; place-items:center;}
+    .ring{
+      position:relative; width:190px; height:190px; border-radius:50%;
+      display:grid; place-items:center; isolation:isolate;
+    }
+    .ring::before{
+      content:""; position:absolute; inset:-12px; border-radius:50%;
+      background: conic-gradient(from 0deg, rgba(255,106,0,0) 0deg, rgba(255,106,0,0) 320deg, rgba(255,185,120,1) 360deg);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 16px), #000 calc(100% - 14px));
+              mask: radial-gradient(farthest-side, transparent calc(100% - 16px), #000 calc(100% - 14px));
+      animation: ringSweep 2.2s linear infinite;
+      filter: drop-shadow(0 0 var(--ring-blur) rgba(255,106,0,0.8));
+    }
+    .ring::after{
+      content:""; position:absolute; inset:0; border-radius:50%;
+      box-shadow: inset 0 0 0 2px rgba(255,106,0,0.45), inset 0 0 25px rgba(255,106,0,0.35);
+    }
+    @keyframes ringSweep { to{ transform: rotate(1turn);} }
+    .logo{ width:160px; height:160px; border-radius:50%; display:grid; place-items:center;
+      background: radial-gradient(140px 140px at 50% 45%, rgba(255,106,0,0.25), transparent 60%);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+    }
+    .logo .plane{ font-size:44px; color:var(--orange); text-shadow: 0 0 14px rgba(255,106,0,0.5); }
+    .brand-splash{ margin-top:6px; font-weight:800; letter-spacing:2px; font-size:14px; color:var(--orange2); text-shadow: 0 0 8px rgba(255,106,0,0.35); }
+    .splash-text{ font-size:14px; color:var(--muted); }
+
+    @media (prefers-reduced-motion: reduce){
+      .ring::before{ animation: none; }
+      .pop{ animation:none; }
+      .analysis .bar{ animation: none; transform: scaleY(.6); }
+      .btn-anim{ animation:none; }
+      .btn-anim::before{ display:none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Splash -->
+  <div id="splash">
+    <div class="logo-wrap">
+      <div class="ring">
+        <div class="logo">
+          <div class="plane">✈</div>
+          <div class="brand-splash">AVIATOR</div>
+        </div>
+      </div>
+    </div>
+    <div class="splash-text">Loading…</div>
+  </div>
+
+  <!-- App -->
+  <main id="app">
+    <div class="topbar">
+      <div class="brand"><span class="b1">1X</span><span class="b2">BET</span></div>
+    </div>
+
+    <div class="centerWrap">
+      <div id="panel" class="panel">
+        <canvas id="hackBg"></canvas>
+
+        <div class="panel-content">
+          <!-- 1XBET SYSTEM CONNECT -->
+          <div class="connect">
+            <div class="connect-title">1XBET SYSTEM CONNECT</div>
+
+            <!-- How To Registration under the SYSTEM CONNECT title (YouTube icon in red) -->
+            <a class="btn btn-yt" href="https://youtu.be/IhUVA07olYo?si=kMF-g_xoPpUq8BQ-" target="_blank" rel="noopener noreferrer">
+              <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="4" fill="#ff0000"></rect>
+                <path d="M10 9l6 3-6 3V9z" fill="#ffffff"></path>
+              </svg>
+              How To Registration
+            </a>
+
+            <div class="form-grid">
+              <div>
+                <label for="xbId">your 1xbet id</label>
+                <input id="xbId" class="input" placeholder="Enter your 1xbet ID" inputmode="numeric" autocomplete="off" />
+              </div>
+              <div>
+                <label for="xbPass">password</label>
+                <input id="xbPass" class="input" type="password" placeholder="Enter password" autocomplete="off" />
+              </div>
+              <button id="btnConnect" class="btn-bet">SYSTEM CONNECT</button>
+              <div id="connectMsg" class="alert" role="status" aria-live="polite"></div>
+
+              <!-- Telegram button under SYSTEM CONNECT -->
+              <a id="btnTg" class="btn btn-tg btn-anim" href="https://t.me/nishanservice" target="_blank" rel="noopener noreferrer" aria-label="contact system manneger on Telegram">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#ffffff" d="M21.94 4.66c.33-.15.7-.13.99.06.29.18.47.5.47.85 0 .08-.01.16-.03.24l-3.2 14.2c-.09.4-.37.73-.75.86-.38.14-.81.06-1.12-.2l-4.28-3.67-2.1 2.06c-.24.24-.56.39-.9.4-.34.01-.68-.11-.93-.34l.34-.2-.34.2-1.34-4.67-4.86-1.53c-.37-.12-.63-.45-.66-.84-.03-.39.18-.76.53-.93ল18.18-8.06Zm-5.26 14.5 2.62-11.63-10.47 4.64 3.05.96 6.06-3.82-4.05 5.76 2.79 2.39Z"/>
+                </svg>
+                contact system manneger
+              </a>
+            </div>
+          </div>
+
+          <!-- Special note -->
+          <div class="special">
+            <div class="special-title">විශේෂ උපදෙස්</div>
+            <div class="special-body">
+              99.9% ක් නිවැරදි signal ලබා ගත හැක්කේ <span class="badge">VIPCNA</span> Promo Code යොදා නිර්මාණය කර ඇති ගිණුම් සඳහා පමණයි / හේතුව :- එම කෝඩ් එකෙන් තියෙන හැම 1xbet account එකකම එකම Crash චාට් පැටන් odd generate වීම හා එම කෝඩ් එකට අදාල 1xbet account වලට Signal Generate වීම ...
+            </div>
+          </div>
+
+          <!-- Odd + analysis + countdown -->
+          <div class="odd-display">
+            <div id="oddValue">00.00X</div>
+          </div>
+
+          <!-- Analysis equalizer (shows while analyzing) -->
+          <div id="analysis" class="analysis" aria-hidden="true">
+            <span class="bar" style="--d:0s"></span>
+            <span class="bar" style="--d:.1s"></span>
+            <span class="bar" style="--d:.2s"></span>
+            <span class="bar" style="--d:.3s"></span>
+            <span class="bar" style="--d:.4s"></span>
+            <span class="bar" style="--d:.5s"></span>
+            <span class="bar" style="--d:.6s"></span>
+          </div>
+
+          <div class="countdown">
+            <div class="cd-wrap">
+              <div id="cdRing" class="cd-ring" style="--p:0;"></div>
+              <div id="cdNum" class="cd-number">7</div>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="controls">
+            <button id="btnNext">Next Odd</button>
+            <div class="hint">( සෑම odd එකක් ආරම්භයේදීම next odd බටන් එක clik කිරීමෙන් පසුව ඊලග odd එක ලබා ගත හැක )</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Elements
+    const splash = document.getElementById('splash');
+    const app = document.getElementById('app');
+
+    const panel = document.getElementById('panel');
+    const hackCanvas = document.getElementById('hackBg');
+    const hctx = hackCanvas.getContext('2d');
+
+    // Connect section
+    const idInput = document.getElementById('xbId');
+    const passInput = document.getElementById('xbPass');
+    const connectBtn = document.getElementById('btnConnect');
+    const connectMsg = document.getElementById('connectMsg');
+
+    // Odd/Countdown/Analysis
+    const btn = document.getElementById('btnNext');
+    const oddValue = document.getElementById('oddValue');
+    const cdNum = document.getElementById('cdNum');
+    const cdRing = document.getElementById('cdRing');
+    const analysis = document.getElementById('analysis');
+
+    let timer = null;
+    let scrambleInterval = null;
+
+    // splash -> app
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        splash.classList.add('hide');
+        setTimeout(() => {
+          app.classList.add('show');
+          initHackBg();
+          if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+            animateHackBg();
+          } else {
+            drawHackStatic();
+          }
+        }, 350);
+      }, 1600);
+    });
+
+    // Format: 2 int digits + 2 decimals + X (e.g., 01.10X)
+    function formatOdd(x){
+      const s = Number(x).toFixed(2);
+      const [i, d] = s.split('.');
+      return i.padStart(2, '0') + '.' + d + 'X';
+    }
+
+    // Random odd in [1.10, 3.29]
+    function randomOdd(){
+      const min = 1.10, max = 3.29;
+      const val = min + Math.random() * (max - min);
+      const rounded = Math.round(val * 100) / 100;
+      return Math.min(max, Math.max(min, rounded));
+    }
+
+    function setProgress(p){ cdRing.style.setProperty('--p', Math.max(0, Math.min(1, p))); }
+
+    function showOdd(x){
+      oddValue.textContent = formatOdd(x);
+      oddValue.classList.remove('pop');
+      void oddValue.offsetWidth; // restart animation
+      oddValue.classList.add('pop');
+    }
+
+    function startAnalysis(){
+      // show equalizer + scramble digits for analysis feel
+      analysis.classList.add('show');
+      if (scrambleInterval) clearInterval(scrambleInterval);
+      scrambleInterval = setInterval(() => {
+        oddValue.textContent = formatOdd(randomOdd());
+      }, 110);
+    }
+
+    function stopAnalysis(){
+      analysis.classList.remove('show');
+      if (scrambleInterval){
+        clearInterval(scrambleInterval);
+        scrambleInterval = null;
+      }
+    }
+
+    function startCountdown(seconds = 7){
+      if (timer) clearInterval(timer);
+      btn.disabled = true;
+      btn.textContent = 'Waiting…';
+
+      startAnalysis();
+
+      let t = seconds;
+      cdNum.textContent = t;
+      setProgress(0);
+
+      const total = seconds;
+      timer = setInterval(() => {
+        t--;
+        const p = (total - t) / total;
+        setProgress(p);
+        cdNum.textContent = t;
+
+        if (t <= 0){
+          clearInterval(timer);
+          timer = null;
+          setProgress(1);
+          // final odd
+          const odd = randomOdd(); // 01.10X .. 03.29X
+          stopAnalysis();
+          showOdd(odd);
+          btn.disabled = false;
+          btn.textContent = 'Next Odd';
+        }
+      }, 1000);
+    }
+
+    btn.addEventListener('click', () => startCountdown(7));
+
+    // System connect logic (VIPCNA password => SUCCESS, otherwise FAIL)
+    connectBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const id = idInput.value.trim();
+      const pw = passInput.value.trim();
+
+      connectMsg.className = 'alert'; // reset
+      connectMsg.textContent = '';
+
+      if (pw === 'VIPCNA' && id.length > 0){
+        connectMsg.textContent = '✓ SYSTEM CONNECT SUCCESS';
+        connectMsg.classList.add('alert-success', 'show');
+        connectBtn.textContent = 'CONNECTED';
+        connectBtn.disabled = true;
+      } else {
+        connectMsg.textContent = '✗ SYSTEM CONNECT FAIL';
+        connectMsg.classList.add('alert-danger', 'show'); // strong red
+      }
+    });
+
+    // Hacker "Matrix" background
+    const CHARS = ('アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズヅブプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴン' +
+                   '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZVIPCNA').split('');
+    const FONT_SIZE = 14;
+    let columns = 0, drops = [];
+    let animId = null, cssW = 0, cssH = 0;
+
+    function initHackBg(){
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = panel.getBoundingClientRect();
+      cssW = Math.max(1, Math.floor(rect.width));
+      cssH = Math.max(1, Math.floor(rect.height));
+      hackCanvas.width = Math.floor(cssW * dpr);
+      hackCanvas.height = Math.floor(cssH * dpr);
+      hackCanvas.style.width = cssW + 'px';
+      hackCanvas.style.height = cssH + 'px';
+      hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      hctx.clearRect(0, 0, cssW, cssH);
+      hctx.font = `${FONT_SIZE}px monospace`;
+      hctx.textBaseline = 'top';
+
+      columns = Math.floor(cssW / FONT_SIZE);
+      drops = Array.from({length: columns}, () => Math.floor(Math.random() * -40));
+    }
+
+    function drawHackFrame(){
+      hctx.fillStyle = 'rgba(0, 8, 10, 0.15)';
+      hctx.fillRect(0, 0, cssW, cssH);
+
+      for (let i = 0; i < columns; i++){
+        const char = CHARS[(Math.random() * CHARS.length) | 0];
+        const x = i * FONT_SIZE;
+        theY = drops[i] * FONT_SIZE;
+
+        hctx.shadowColor = 'rgba(0,255,153,0.35)';
+        hctx.shadowBlur = 8;
+        hctx.fillStyle = 'rgba(0,255,153,0.88)';
+        hctx.fillText(char, x, theY);
+
+        drops[i] += Math.random() < 0.06 ? 2 : 1;
+
+        if (theY > cssH && Math.random() > 0.975){
+          drops[i] = Math.floor(Math.random() * -20);
+        }
+      }
+    }
+
+    function animateHackBg(){
+      cancelAnimationFrame(animId);
+      const loop = () => {
+        drawHackFrame();
+        animId = requestAnimationFrame(loop);
+      };
+      loop();
+    }
+    function drawHackStatic(){ drawHackFrame(); }
+
+    window.addEventListener('resize', initHackBg);
+  </script>
+</body>
+</html>
