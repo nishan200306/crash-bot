@@ -2,9 +2,9 @@
 <html lang="si">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#0a0f14" />
-  <title>Aviator Next Odd – Demo</title>
+  <title>Aviator Next Odd – Demo (Full Screen)</title>
   <style>
     :root{
       --bg: #0a0f14;
@@ -16,16 +16,13 @@
       --orange2:#ff9330;
       --betBlue:#2aa4ff;
       --ring-blur: 10px;
-      --pad: max(16px, env(safe-area-inset-left));
-      --padR: max(16px, env(safe-area-inset-right));
-      --padB: max(18px, env(safe-area-inset-bottom));
-      /* Telegram button color vars */
-      --tg1:#29a9ea;
-      --tg2:#1d8cd2;
-      --tgRGB:41,169,234;
-      /* Gold for odds */
+      --padL: max(12px, env(safe-area-inset-left));
+      --padR: max(12px, env(safe-area-inset-right));
+      --padB: max(14px, env(safe-area-inset-bottom));
+      --padT: max(8px, env(safe-area-inset-top));
       --gold:#ffd860;
       --goldGlow: rgba(255,216,96,0.55);
+      --tg1:#29a9ea; --tg2:#1d8cd2; --tgRGB:41,169,234;
     }
     *{box-sizing:border-box}
     html,body{height:100%; margin:0}
@@ -38,12 +35,12 @@
         var(--bg);
     }
 
-    /* App layout */
+    /* App layout full-screen */
     #app{
       position:fixed; inset:0;
       display:grid; grid-template-rows: auto 1fr;
-      gap: 10px;
-      padding: 12px var(--padR) var(--padB) var(--pad);
+      gap: 6px;
+      padding: var(--padT) var(--padR) var(--padB) var(--padL);
       display:none;
     }
     #app.show{ display:grid; animation: fadeIn .35s ease-out; }
@@ -52,7 +49,7 @@
     /* Top brand bar */
     .topbar{
       display:flex; align-items:center; justify-content:center;
-      padding-top: 6px;
+      padding-top: 2px;
     }
     .brand{
       font-weight: 900; font-size: 28px; letter-spacing:.6px;
@@ -60,20 +57,18 @@
       user-select:none;
     }
     .brand .b1{ color:#ffffff; }
-    .brand .b2{ color: var(--betBlue); }
+    .brand .b2{ color: #2aa4ff; }
 
-    /* Center wrapper */
-    .centerWrap{ display:grid; place-items:center; }
-
-    /* Panel with hacker background */
+    /* Full-screen panel */
     .panel{
       position:relative;
       overflow:hidden;
-      width: min(360px, 92vw);
+      width: 100%;
+      height: 100%;
       background: var(--card);
-      border:1px solid rgba(255,255,255,0.06);
-      border-radius:18px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.03);
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
     }
     #hackBg{
       position:absolute; inset:0; z-index:0;
@@ -90,8 +85,13 @@
     }
     .panel-content{
       position:relative; z-index:2;
-      padding: 16px;
-      display:grid; gap: 12px;
+      height:100%;
+      padding: 12px;
+      display:grid;
+      grid-auto-rows: max-content;
+      gap: 12px;
+      overflow-y:auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     /* Connect section */
@@ -100,13 +100,20 @@
       border: 1px solid rgba(42,164,255,0.22);
       border-radius: 14px;
       padding: 12px;
-      backdrop-filter: blur(2px);
       display:grid; gap:10px;
+      backdrop-filter: blur(2px);
     }
     .connect-title{
       font-weight: 900; font-size: 13.5px; letter-spacing:.35px;
-      color: var(--betBlue);
+      color: #2aa4ff;
     }
+
+    /* YouTube button */
+    .btn-yt{
+      background: linear-gradient(180deg, #ff3d3d, #e11d1d);
+      box-shadow: 0 8px 22px rgba(225,29,29,0.35), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+
     .form-grid{ display:grid; gap:10px; }
     label{
       font-size:12.5px; color:#c8d3df; margin-bottom:2px; display:block;
@@ -120,9 +127,14 @@
     }
     .input::placeholder{ color:#93a7bd; }
     .input:focus{
-      border-color: var(--betBlue);
+      border-color: #2aa4ff;
       box-shadow: 0 0 0 3px rgba(42,164,255,0.18);
     }
+    .btn-bet{
+      background: linear-gradient(180deg, #2aa4ff, #1e90ff);
+      box-shadow: 0 8px 22px rgba(42,164,255,0.25), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+
     .alert{
       display:none;
       border-radius: 12px; padding: 10px 12px; font-weight:800; letter-spacing:.3px;
@@ -164,7 +176,7 @@
       box-shadow: 0 4px 12px rgba(255,106,0,0.25);
     }
 
-    /* Odd display (always gold) */
+    /* Odds (always gold) */
     .odd-display{ text-align:center; }
     #oddValue{
       font-size:72px; font-weight:900; letter-spacing:1px;
@@ -221,11 +233,10 @@
       color:#eafff6; text-shadow: 0 0 10px rgba(0,255,153,0.45);
     }
 
-    /* Buttons */
+    /* Buttons + live animated Telegram */
     .controls{ display:grid; gap:10px; }
-    .hint{
-      font-size:12.5px; color:#cfd8e3; text-align:center; opacity:.95;
-    }
+    .hint{ font-size:12.5px; color:#cfd8e3; text-align:center; opacity:.95; }
+
     button, a.btn{
       width:100%;
       appearance:none; border:none; outline:none; cursor:pointer;
@@ -237,28 +248,14 @@
       transition: transform .06s ease, box-shadow .2s ease, filter .2s ease;
       display:inline-flex; align-items:center; justify-content:center; gap:8px;
     }
-    .btn-bet{
-      background: linear-gradient(180deg, #2aa4ff, #1e90ff);
-      box-shadow: 0 8px 22px rgba(42,164,255,0.25), inset 0 1px 0 rgba(255,255,255,0.12);
-    }
-    .btn-yt{
-      background: linear-gradient(180deg, #ff3d3d, #e11d1d);
-      box-shadow: 0 8px 22px rgba(225,29,29,0.35), inset 0 1px 0 rgba(255,255,255,0.12);
-    }
     .btn-tg{
-      /* base tg gradient + vars for animation */
-      --tg1:#29a9ea; --tg2:#1d8cd2; --tgRGB:41,169,234;
-      background: linear-gradient(180deg, var(--tg1), var(--tg2));
-      box-shadow: 0 8px 22px rgba(var(--tgRGB),0.32), inset 0 1px 0 rgba(255,255,255,0.12);
-    }
-    /* Live animation using the button's own colors */
-    .btn-anim{
-      position:relative; overflow:hidden;
       background: linear-gradient(90deg, var(--tg1), var(--tg2), var(--tg1));
       background-size: 200% 100%;
+      box-shadow: 0 8px 22px rgba(var(--tgRGB),0.32), inset 0 1px 0 rgba(255,255,255,0.12);
+      position:relative; overflow:hidden;
       animation: slideBg 3s linear infinite, glowPulse 2.2s ease-in-out infinite;
     }
-    .btn-anim::before{
+    .btn-tg::before{
       content:""; position:absolute; top:0; bottom:0; left:-40%;
       width:40%; transform:skewX(-20deg);
       background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.35), rgba(255,255,255,0));
@@ -273,6 +270,7 @@
     @keyframes shine{ 0%{left:-40%;} 55%{left:140%;} 100%{left:140%;} }
 
     .btn .icon{ display:inline-block; }
+
     button:active, a.btn:active{ transform: translateY(1px); }
     button:disabled{ opacity:.6; cursor:not-allowed; filter:grayscale(.1); box-shadow:none; }
 
@@ -317,8 +315,8 @@
       .ring::before{ animation: none; }
       .pop{ animation:none; }
       .analysis .bar{ animation: none; transform: scaleY(.6); }
-      .btn-anim{ animation:none; }
-      .btn-anim::before{ display:none; }
+      .btn-tg{ animation:none; }
+      .btn-tg::before{ display:none; }
     }
   </style>
 </head>
@@ -337,88 +335,85 @@
     <div class="splash-text">Loading…</div>
   </div>
 
-  <!-- App -->
+  <!-- App (full-screen) -->
   <main id="app">
     <div class="topbar">
       <div class="brand"><span class="b1">1X</span><span class="b2">BET</span></div>
     </div>
 
-    <div class="centerWrap">
-      <div id="panel" class="panel">
-        <canvas id="hackBg"></canvas>
+    <div id="panel" class="panel">
+      <canvas id="hackBg"></canvas>
 
-        <div class="panel-content">
-          <!-- 1XBET SYSTEM CONNECT -->
-          <div class="connect">
-            <div class="connect-title">1XBET SYSTEM CONNECT</div>
+      <div class="panel-content">
+        <!-- 1XBET SYSTEM CONNECT -->
+        <div class="connect">
+          <div class="connect-title">1XBET SYSTEM CONNECT</div>
 
-            <!-- How To Registration under the SYSTEM CONNECT title (YouTube icon in red) -->
-            <a class="btn btn-yt" href="https://youtu.be/IhUVA07olYo?si=kMF-g_xoPpUq8BQ-" target="_blank" rel="noopener noreferrer">
+          <!-- How To Registration (YouTube red icon) -->
+          <a class="btn btn-yt" href="https://youtu.be/IhUVA07olYo?si=kMF-g_xoPpUq8BQ-" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="4" fill="#ff0000"></rect>
+              <path d="M10 9l6 3-6 3V9z" fill="#ffffff"></path>
+            </svg>
+            How To Registration
+          </a>
+
+          <div class="form-grid">
+            <div>
+              <label for="xbId">your 1xbet id</label>
+              <input id="xbId" class="input" placeholder="Enter your 1xbet ID" inputmode="numeric" autocomplete="off" />
+            </div>
+            <div>
+              <label for="xbPass">password</label>
+              <input id="xbPass" class="input" type="password" placeholder="Enter password" autocomplete="off" />
+            </div>
+            <button id="btnConnect" class="btn-bet">SYSTEM CONNECT</button>
+            <div id="connectMsg" class="alert" role="status" aria-live="polite"></div>
+
+            <!-- Telegram (animated) -->
+            <a id="btnTg" class="btn btn-tg" href="https://t.me/nishanservice" target="_blank" rel="noopener noreferrer" aria-label="contact system manneger on Telegram">
               <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="2" y="4" width="20" height="16" rx="4" fill="#ff0000"></rect>
-                <path d="M10 9l6 3-6 3V9z" fill="#ffffff"></path>
+                <path fill="#ffffff" d="M9.78 14.86l-.26 3.66c.38 0 .54-.16.74-.36l1.78-1.7 3.7 2.74c.68.38 1.16.18 1.36-.62l2.46-11.6c.22-.98-.36-1.36-1.02-1.12L4.1 9.42c-.96.38-.94.92-.16 1.16l3.76 1.18 8.74-5.36c.4-.26.76-.12.46.16l-7.12 6.3z"/>
               </svg>
-              How To Registration
+              contact system manneger
             </a>
-
-            <div class="form-grid">
-              <div>
-                <label for="xbId">your 1xbet id</label>
-                <input id="xbId" class="input" placeholder="Enter your 1xbet ID" inputmode="numeric" autocomplete="off" />
-              </div>
-              <div>
-                <label for="xbPass">password</label>
-                <input id="xbPass" class="input" type="password" placeholder="Enter password" autocomplete="off" />
-              </div>
-              <button id="btnConnect" class="btn-bet">SYSTEM CONNECT</button>
-              <div id="connectMsg" class="alert" role="status" aria-live="polite"></div>
-
-              <!-- Telegram button under SYSTEM CONNECT -->
-              <a id="btnTg" class="btn btn-tg btn-anim" href="https://t.me/nishanservice" target="_blank" rel="noopener noreferrer" aria-label="contact system manneger on Telegram">
-                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                  <path fill="#ffffff" d="M21.94 4.66c.33-.15.7-.13.99.06.29.18.47.5.47.85 0 .08-.01.16-.03.24l-3.2 14.2c-.09.4-.37.73-.75.86-.38.14-.81.06-1.12-.2l-4.28-3.67-2.1 2.06c-.24.24-.56.39-.9.4-.34.01-.68-.11-.93-.34l.34-.2-.34.2-1.34-4.67-4.86-1.53c-.37-.12-.63-.45-.66-.84-.03-.39.18-.76.53-.93ল18.18-8.06Zm-5.26 14.5 2.62-11.63-10.47 4.64 3.05.96 6.06-3.82-4.05 5.76 2.79 2.39Z"/>
-                </svg>
-                contact system manneger
-              </a>
-            </div>
           </div>
+        </div>
 
-          <!-- Special note -->
-          <div class="special">
-            <div class="special-title">විශේෂ උපදෙස්</div>
-            <div class="special-body">
-              99.9% ක් නිවැරදි signal ලබා ගත හැක්කේ <span class="badge">VIPCNA</span> Promo Code යොදා නිර්මාණය කර ඇති ගිණුම් සඳහා පමණයි / හේතුව :- එම කෝඩ් එකෙන් තියෙන හැම 1xbet account එකකම එකම Crash චාට් පැටන් odd generate වීම හා එම කෝඩ් එකට අදාල 1xbet account වලට Signal Generate වීම ...
-            </div>
+        <!-- Special note -->
+        <div class="special">
+          <div class="special-title">විශේෂ උපදෙස්</div>
+          <div class="special-body">
+            99.9% ක් නිවැරදි signal ලබා ගත හැක්කේ <span class="badge">VIPCNA</span> Promo Code යොදා නිර්මාණය කර ඇති ගිණුම් සඳහා පමණයි / හේතුව :- එම කෝඩ් එකෙන් තියෙන හැම 1xbet account එකකම එකම Crash චාට් පැටන් odd generate වීම හා එම කෝඩ් එකට අදාල 1xbet account වලට Signal Generate වීම ...
           </div>
+        </div>
 
-          <!-- Odd + analysis + countdown -->
-          <div class="odd-display">
-            <div id="oddValue">00.00X</div>
-          </div>
+        <!-- Odds + Analysis + Countdown -->
+        <div class="odd-display">
+          <div id="oddValue">00.00X</div>
+        </div>
 
-          <!-- Analysis equalizer (shows while analyzing) -->
-          <div id="analysis" class="analysis" aria-hidden="true">
-            <span class="bar" style="--d:0s"></span>
-            <span class="bar" style="--d:.1s"></span>
-            <span class="bar" style="--d:.2s"></span>
-            <span class="bar" style="--d:.3s"></span>
-            <span class="bar" style="--d:.4s"></span>
-            <span class="bar" style="--d:.5s"></span>
-            <span class="bar" style="--d:.6s"></span>
-          </div>
+        <div id="analysis" class="analysis" aria-hidden="true">
+          <span class="bar" style="--d:0s"></span>
+          <span class="bar" style="--d:.1s"></span>
+          <span class="bar" style="--d:.2s"></span>
+          <span class="bar" style="--d:.3s"></span>
+          <span class="bar" style="--d:.4s"></span>
+          <span class="bar" style="--d:.5s"></span>
+          <span class="bar" style="--d:.6s"></span>
+        </div>
 
-          <div class="countdown">
-            <div class="cd-wrap">
-              <div id="cdRing" class="cd-ring" style="--p:0;"></div>
-              <div id="cdNum" class="cd-number">7</div>
-            </div>
+        <div class="countdown">
+          <div class="cd-wrap">
+            <div id="cdRing" class="cd-ring" style="--p:0;"></div>
+            <div id="cdNum" class="cd-number">7</div>
           </div>
+        </div>
 
-          <!-- Controls -->
-          <div class="controls">
-            <button id="btnNext">Next Odd</button>
-            <div class="hint">( සෑම odd එකක් ආරම්භයේදීම next odd බටන් එක clik කිරීමෙන් පසුව ඊලග odd එක ලබා ගත හැක )</div>
-          </div>
+        <!-- Controls -->
+        <div class="controls">
+          <button id="btnNext">Next Odd</button>
+          <div class="hint">( සෑම odd එකක් ආරම්භයේදීම next odd බටන් එක clik කිරීමෙන් පසුව ඊලග odd එක ලබා ගත හැක )</div>
         </div>
       </div>
     </div>
@@ -448,6 +443,16 @@
 
     let timer = null;
     let scrambleInterval = null;
+    let triedFS = false;
+
+    // Try to enter browser full-screen after a user gesture
+    function tryFullscreen(){
+      if (triedFS) return;
+      triedFS = true;
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (req) { try { req.call(el); } catch(e){} }
+    }
 
     // splash -> app
     window.addEventListener('load', () => {
@@ -462,7 +467,7 @@
             drawHackStatic();
           }
         }, 350);
-      }, 1600);
+      }, 1200);
     });
 
     // Format: 2 int digits + 2 decimals + X (e.g., 01.10X)
@@ -490,7 +495,6 @@
     }
 
     function startAnalysis(){
-      // show equalizer + scramble digits for analysis feel
       analysis.classList.add('show');
       if (scrambleInterval) clearInterval(scrambleInterval);
       scrambleInterval = setInterval(() => {
@@ -528,9 +532,8 @@
           clearInterval(timer);
           timer = null;
           setProgress(1);
-          // final odd
-          const odd = randomOdd(); // 01.10X .. 03.29X
           stopAnalysis();
+          const odd = randomOdd(); // 01.10X .. 03.29X
           showOdd(odd);
           btn.disabled = false;
           btn.textContent = 'Next Odd';
@@ -538,11 +541,12 @@
       }, 1000);
     }
 
-    btn.addEventListener('click', () => startCountdown(7));
+    btn.addEventListener('click', () => { tryFullscreen(); startCountdown(7); });
 
     // System connect logic (VIPCNA password => SUCCESS, otherwise FAIL)
     connectBtn.addEventListener('click', (e) => {
       e.preventDefault();
+      tryFullscreen();
       const id = idInput.value.trim();
       const pw = passInput.value.trim();
 
@@ -556,7 +560,7 @@
         connectBtn.disabled = true;
       } else {
         connectMsg.textContent = '✗ SYSTEM CONNECT FAIL';
-        connectMsg.classList.add('alert-danger', 'show'); // strong red
+        connectMsg.classList.add('alert-danger', 'show');
       }
     });
 
@@ -592,16 +596,16 @@
       for (let i = 0; i < columns; i++){
         const char = CHARS[(Math.random() * CHARS.length) | 0];
         const x = i * FONT_SIZE;
-        theY = drops[i] * FONT_SIZE;
+        const y = drops[i] * FONT_SIZE;
 
         hctx.shadowColor = 'rgba(0,255,153,0.35)';
         hctx.shadowBlur = 8;
         hctx.fillStyle = 'rgba(0,255,153,0.88)';
-        hctx.fillText(char, x, theY);
+        hctx.fillText(char, x, y);
 
         drops[i] += Math.random() < 0.06 ? 2 : 1;
 
-        if (theY > cssH && Math.random() > 0.975){
+        if (y > cssH && Math.random() > 0.975){
           drops[i] = Math.floor(Math.random() * -20);
         }
       }
@@ -609,10 +613,7 @@
 
     function animateHackBg(){
       cancelAnimationFrame(animId);
-      const loop = () => {
-        drawHackFrame();
-        animId = requestAnimationFrame(loop);
-      };
+      const loop = () => { drawHackFrame(); animId = requestAnimationFrame(loop); };
       loop();
     }
     function drawHackStatic(){ drawHackFrame(); }
